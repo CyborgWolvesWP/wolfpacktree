@@ -2106,7 +2106,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // hover. Judged by generation, not pixels, so moving a card never hides a line.
       const isFar = (f, id) => {
         const up = (model.nodes[f.children[0]].gen || 0) - (model.nodes[id].gen || 0);
-        return up >= 2 || f.childTop - box(id).top > genSpacing * 3.5;
+        return up >= 2;
       };
       const near = list.flatMap(f => f.parents.filter(id => !isFar(f, id)).map(id => box(id).bottom));
       list.forEach((f, i) => {
