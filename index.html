@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WolfPackTree - Free WolfPlay Family Tree Maker</title>
+  <meta name="description" content="Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WolfPackTree - Free WolfPlay Family Tree Maker" />
+  <meta property="og:description" content="Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BA%3C/text%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"WolfPackTree","applicationCategory":"GameApplication","operatingSystem":"Any","description":"Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<noscript><h1>WolfPackTree</h1><p>Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer. Please turn on JavaScript to use it.</p></noscript>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <header id="topbar">
+    <div class="bar-row">
+    <h1>🐺 WolfPackTree</h1>
+    <nav id="navbar">
+      <a href="#" data-page="tree" class="nav-link active">Family Tree</a>
+      <a href="#" data-page="stats" class="nav-link">Pack Stats</a>
+      <a href="#" data-page="achievements" class="nav-link">Achievements</a>
+      <a href="#" data-page="matchmaking" class="nav-link">Match Making</a>
+      <a href="#" data-page="fate" class="nav-link">🌙 Heaven's Call</a>
+    </nav>
+    <div class="bar-end">
+      <button id="btn-open-slots" title="Manage family tree save slots">🗂 Slots</button>
+      <span id="slot-badge" title="Active tree slot — click Slots to manage">Default</span>
+      <span id="save-status">Autosaved</span>
+      <div class="menu-wrap">
+      <button class="menu-trigger icon-trigger" data-menu="settings-menu" title="Settings">⚙</button>
+      <div class="menu-panel hidden" id="settings-menu">
+        <button id="btn-reset-tutorial" title="Replay the guided tour from the beginning">↺ Replay Tutorial</button>
+        <button id="btn-reset-defaults" title="Reset all UI settings to defaults">↺ Reset Settings</button>
+        <button id="btn-toggle-legend" title="Show/hide relationship legend">Show Legend</button>
+      </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- DONATE LINK, hidden for now.
+         To bring it back, delete this line and the "END OF HIDDEN DONATE LINK" line below.
+<a href="donate.html"
+   class="donate-link"
+   style="
+     background:#e85d9a;
+     color:white;
+     padding:6px 10px;
+     border-radius:8px;
+     font-weight:600;
+     text-decoration:none;
+     margin-left:6px;
+   ">
+  💙 Donate
+</a>
+         END OF HIDDEN DONATE LINK -->
+
+    <div class="top-actions" id="tool-row">
+      <div class="tool-group">
+        <button id="add-wolf" class="primary">＋ Add Wolf</button>
+        <button id="undo-btn" title="Undo (Ctrl+Z)">↶</button>
+        <button id="redo-btn" title="Redo (Ctrl+Y)">↷</button>
+      </div>
+      <div class="tool-group">
+        <input id="search-box" placeholder="Search name or pack">
+        <button id="clear-search" title="Clear search">✕</button>
+      </div>
+      <div class="tool-group">
+        <button id="btn-compare-mode" title="Compare 2 to 5 wolves">⚖ Compare</button>
+        <button id="btn-toggle-multiselect-mode" title="Pick several wolves (M key, or Ctrl+click)">☐ Pick wolves</button>
+      </div>
+      <div class="tool-group push-right">
+        <button id="btn-auto-arrange" title="Tidy all wolves into rows by generation">Arrange</button>
+        <button id="btn-fit-screen" title="Fit entire tree to the visible screen">⤢ Fit</button>
+        <button id="btn-toggle-minimap" title="Show/hide mini-map">🗺 Map</button>
+        <button id="btn-toggle-readonly" class="toggle-switch-btn is-on" title="Toggle read-only mode">Edit Mode</button>
+      </div>
+      <div class="tool-group">
+        <div class="menu-wrap">
+        <button class="menu-trigger" data-menu="view-menu">View ▾</button>
+        <div class="menu-panel hidden" id="view-menu">
+          <div class="menu-heading">Show</div>
+          <label><input id="toggle-family-names" type="checkbox" checked> <span>Parents' names on lines</span></label>
+          <label><input id="toggle-big-names" type="checkbox" checked> <span>Big names when zoomed out</span></label>
+          <label><input id="toggle-gen-labels" type="checkbox" checked> <span>Family details under names</span></label>
+          <label><input id="toggle-sibling-lines" type="checkbox"> <span>Sibling lines</span></label>
+          <label><input id="toggle-long-lines" type="checkbox"> <span>Always show long lines</span></label>
+          <label><input id="toggle-extended-lines" type="checkbox"> <span>Cousin &amp; grandparent lines</span></label>
+          <div class="menu-heading">Look</div>
+          <label><span>Theme</span>
+            <select id="theme-selector">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="parchment">Parchment</option>
+            </select>
+          </label>
+          <label><span>Picture shape</span>
+            <select id="global-shape">
+              <option value="circle">Circle</option>
+              <option value="square">Square</option>
+            </select>
+          </label>
+          <label><span>Picture size</span>
+            <input id="node-size-slider" type="range" min="60" max="130" value="86">
+            <span id="node-size-display">86px</span>
+          </label>
+          <label><span>Row spacing</span>
+            <input id="gen-spacing-slider" type="range" min="270" max="600" value="360">
+            <span id="gen-spacing-display">360px</span>
+          </label>
+        </div>
+      </div>
+        <div class="menu-wrap">
+        <button class="menu-trigger" data-menu="file-menu">File ▾</button>
+        <div class="menu-panel hidden" id="file-menu">
+          <button id="paste-wolfpage" title="Add a wolf by pasting its WolfPlay page">🐺 Paste WolfPlay Page</button>
+          <input id="wolfdata-file" type="file" accept=".csv" hidden>
+          <button id="import-wolfdata" title="Add wolves from the file made by Export Wolf Data on your WolfPlay Account page">&#128196; Import WolfPlay Export (CSV)</button>
+          <button id="get-pictures" title="Fill your wolf cards with their WolfPlay pictures">&#128247; Wolf Pictures</button>
+          <input id="ages-file" type="file" accept=".json" hidden>
+          <button id="import-ages" title="Fill in ages, birth seasons and parents from a wolf file">&#128197; Update Ages &amp; Parents</button>
+          <button id="new-file">🆕 New / Switch Slot</button>
+          <input id="import-file" type="file" accept=".json" hidden>
+          <button id="import-json" title="Replace the current tree entirely with the imported file">📂 Import JSON</button>
+          <input id="merge-file" type="file" accept=".json" hidden>
+          <button id="merge-json" title="Add nodes/links from the imported file into the current tree, keeping your existing edits">🔀 Merge JSON</button>
+        </div>
+      </div>
+        <div class="menu-wrap">
+        <button class="menu-trigger" data-menu="export-menu">Export ▾</button>
+        <div class="menu-panel hidden" id="export-menu">
+          <button id="export-json">Export JSON</button>
+          <button id="export-svg">Export SVG</button>
+          <button id="export-png">Export PNG</button>
+        </div>
+      </div>
+        <button id="btn-toggle-inspector" class="inspector-toggle" title="Toggle inspector panel" aria-controls="inspector" aria-expanded="false">Inspector</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WELCOME BANNER -->
+  <div id="welcome-banner" style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white; padding:12px 20px; text-align:center; position:relative; display:none;">
+    <button id="btn-close-welcome" style="position:absolute; top:8px; right:12px; background:none; border:none; color:white; font-size:18px; cursor:pointer;">×</button>
+    <h3 style="margin:0 0 8px 0; font-size:16px;">🐺 Welcome to WolfPackTree!</h3>
+    <p style="margin:0; font-size:14px; opacity:0.9;">
+      <strong>Getting Started:</strong> Click "Add Wolf" to start your family tree, then select a wolf and use the relationship buttons to build connections.
+      Use the Legend (⚙ menu, top right) to understand relationship types. <a href="#" id="btn-show-tutorial" style="display:inline-block; margin-left:6px; background:#ffd700; color:#222; font-weight:700; padding:3px 10px; border-radius:6px; text-decoration:none;">Take the guided tour</a>
+    </p>
+  </div>
+
+  <!-- GENERIC MODAL (replaces native alert/confirm/prompt) -->
+  <div id="app-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+    <div class="modal-overlay" id="app-modal-overlay"></div>
+    <div class="modal-content" role="document">
+      <h2 id="app-modal-title">Notice</h2>
+      <p id="app-modal-message"></p>
+      <input id="app-modal-input" type="text" class="hidden">
+      <div class="modal-controls" id="app-modal-controls"></div>
+    </div>
+  </div>
+
+  <!-- COMPARE / RELATIONSHIP PANEL -->
+  <div id="compare-panel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="compare-panel-title">
+    <div class="modal-overlay" id="compare-panel-overlay"></div>
+    <div class="modal-content" role="document">
+      <button id="btn-close-compare" title="Close" aria-label="Close">&times;</button>
+      <h2 id="compare-panel-title">Compare Wolves</h2>
+      <div id="compare-relationship-banner"></div>
+      <div id="compare-table"></div>
+      <div id="compare-callout"></div>
+      <div id="compare-kinship"></div>
+      <div id="compare-matrix-detail" class="hidden"></div>
+      <div id="compare-shared"></div>
+      <details><summary>Show how they connect</summary><div id="compare-diagram"></div></details>
+      <details><summary>More about each wolf</summary><div id="compare-grid"></div></details>
+    </div>
+  </div>
+
+  <!-- PASTE A WOLFPLAY PAGE -->
+  <div id="wolfpage-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="wolfpage-title">
+    <div class="modal-overlay" id="wolfpage-overlay"></div>
+    <div class="modal-content" role="document">
+      <h2 id="wolfpage-title">🐺 Paste WolfPlay Page</h2>
+      <p>If the wolf has an <strong>Offspring</strong> button, click it first so the pups are listed. Then on the wolf's page press <strong>Ctrl+A</strong>, then <strong>Ctrl+C</strong>. Click the box below and press <strong>Ctrl+V</strong>. You can paste one page after another.</p>
+      <textarea id="wolfpage-box" rows="3" placeholder="Paste here"></textarea>
+      <div id="wolfpage-result" aria-live="polite"></div>
+      <div id="wolfpage-missing"></div>
+      <div class="wolfpage-controls">
+        <button id="wolfpage-arrange">Arrange tree</button>
+        <button id="wolfpage-close">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pictures-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pictures-title">
+    <div class="modal-overlay"></div>
+    <div class="modal-content" role="document">
+      <h2 id="pictures-title">&#128247; Wolf Pictures</h2>
+      <ol>
+        <li>One time only: press <strong>Ctrl+Shift+B</strong> to show the Favorites bar, then drag this onto it:<br><a id="pictures-favorite" class="favorite-button" href="#">Get Wolf Pictures</a></li>
+        <li><button id="pictures-copy" type="button">Copy wolf list</button></li>
+        <li>Go to any WolfPlay page while logged in, click the <strong>Get Wolf Pictures</strong> favorite and paste the list.</li>
+        <li><button id="pictures-import" type="button">Import wolf_pictures.json</button></li>
+      </ol>
+      <input id="pictures-file" type="file" accept=".json" hidden>
+      <div id="pictures-result" aria-live="polite"></div>
+      <p class="picture-hint">Pictures belong to WolfPlay / Go Go Gatsby Designs, LLC.</p>
+      <div class="wolfpage-controls"><button id="pictures-close" type="button">Done</button></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- CANVAS -->
+    <div id="canvas-wrap">
+      <svg id="lines"></svg>
+      <div id="canvas"></div>
+      <div id="minimap"><svg id="minimap-svg" viewBox="0 0 200 140"></svg></div>
+    </div>
+
+    <!-- INSPECTOR -->
+    <aside id="inspector" class="hidden" role="complementary" aria-labelledby="ins-name">
+      <div class="ins-head">
+        <div id="ins-thumb" aria-hidden="true"></div>
+        <div class="ins-title">
+          <h2 id="ins-name">No selection</h2>
+          <div id="ins-chips"></div>
+        </div>
+        <button id="ins-close" type="button" title="Close">&times;</button>
+      </div>
+      <div class="ins-actions">
+        <button id="ins-back" type="button" title="Back to the last wolf" disabled>&larr; Back</button>
+        <button id="ins-center" type="button" title="Move the tree to this wolf">&#127919; Find on tree</button>
+        <button id="ins-wolfplay" type="button" title="Open this wolf on WolfPlay">&#8599; WolfPlay</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="ins-family">Family</button>
+        <button class="tab" data-tab="personal">Info</button>
+        <button class="tab" data-tab="image">Picture</button>
+        <button class="tab" data-tab="bio">Bio</button>
+        <button class="tab" data-tab="details">Stats</button>
+      </div>
+
+      <div class="panel active" id="ins-family">
+        <h3 class="ins-section">Light up on the tree</h3>
+        <div class="ins-grid action-block lit-buttons">
+          <button type="button" data-lit="down">Descendants <b></b></button>
+          <button type="button" data-lit="up">Ancestors <b></b></button>
+          <button type="button" data-lit="sib">Siblings' lines <b></b></button>
+          <button type="button" data-lit="mate">Mate's family <b></b></button>
+        </div>
+        <div class="action-block"><button type="button" id="btn-lit-off">&#10005; All off</button></div>
+        <div id="ins-relatives"></div>
+
+        <h3 class="ins-section">Add a relative</h3>
+        <div class="ins-grid action-block">
+          <button id="btn-add-parent" title="Add a parent to this wolf">&#10133; Parent</button>
+          <button id="btn-add-partner" title="Add a partner/mate to this wolf">&#128149; Mate</button>
+          <button id="btn-add-child" title="Add a child to this wolf">&#128118; Pup</button>
+          <button id="btn-add-sibling" title="Add a sibling to this wolf">&#128107; Sibling</button>
+        </div>
+
+        <details class="ins-more">
+          <summary>More: extended family and linking</summary>
+          <div class="ins-grid action-block">
+            <button id="btn-add-grandparent" title="Add a grandparent">&#128116; Grandparent</button>
+            <button id="btn-add-cousin" title="Add a cousin">&#128106; Cousin</button>
+            <button id="btn-add-half-sibling" title="Add a half-sibling">&#128107; Half-sibling</button>
+            <button id="btn-add-unconnected-wolf" title="Add a wolf with no family connections">&#128058; Lone wolf</button>
+            <button id="btn-link-partners" title="Link two selected wolves as partners">&#128279; Link mates</button>
+            <button id="btn-link-relatives" title="Link selected wolves as parent-child">&#128279; Link relatives</button>
+            <button id="btn-unlink-partner" title="Remove partner relationship">&#10060; Unlink mate</button>
+            <button id="btn-unlink-parents" title="Remove this wolf's parent links">&#9986; Unlink parents</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel" id="personal">
+        <label>Name</label>
+        <input id="inp-name">
+
+        <label class="hidden">Generation</label>
+        <select id="inp-gen" class="hidden">
+          <option value="0">Grandparents</option>
+          <option value="1">Parents</option>
+          <option value="2">Main</option>
+          <option value="3">Children</option>
+          <option value="4">Younger</option>
+        </select>
+
+        <div class="ins-grid">
+          <label>Gender
+            <select id="inp-gender">
+              <option value="other">Other (&#9893;)</option>
+              <option value="male">Male (&#9794;)</option>
+              <option value="female">Female (&#9792;)</option>
+            </select>
+          </label>
+          <label title="Which row the card sits on. This is not the WolfPlay generation.">Row in tree
+            <input id="inp-gen-number" type="number" min="0" max="10" step="1" placeholder="Auto">
+          </label>
+          <label>Pack
+            <input id="inp-pack" placeholder="Pack name">
+          </label>
+          <label>Litter
+            <input id="inp-litter" placeholder="Litter A">
+          </label>
+        </div>
+
+        <label>Birth Date</label>
+        <input id="inp-birth" type="date">
+
+        <label>Death Date</label>
+        <input id="inp-death" type="date">
+
+        <div id="age-display">Age: Not calculated</div>
+
+        <div class="ins-checks">
+          <label><input type="checkbox" id="status-passed"> Passed away</label>
+          <label><input type="checkbox" id="status-former"> Former member</label>
+        </div>
+
+        <label>WolfPlay ID or link</label>
+        <div class="ins-row">
+          <input id="inp-profile-link" placeholder="e.g. 6398367">
+          <button id="btn-open-profile" type="button">Open</button>
+        </div>
+
+        <details class="ins-more">
+          <summary>Card appearance</summary>
+          <label>Border color</label>
+          <div class="color-picker">
+            <input id="inp-color" type="color" value="#4aa3e0">
+            <button id="btn-reset-color">Reset</button>
+          </div>
+          <label>Background color</label>
+          <div class="color-picker">
+            <input id="inp-bg-color" type="color" value="#ffffff">
+            <button id="btn-reset-bg-color">Reset</button>
+          </div>
+          <label>Picture shape
+            <select id="inp-shape">
+              <option value="default">Use global</option>
+              <option value="circle">Circle</option>
+              <option value="square">Square</option>
+            </select>
+          </label>
+        </details>
+      </div>
+
+      <div class="panel" id="bio">
+        <textarea id="inp-bio" placeholder="Lore / backstory"></textarea>
+      </div>
+
+      <div class="panel" id="image">
+        <p class="picture-hint">Click a wolf, copy its picture (or snip it with Win+Shift+S), then press <b>Ctrl+V</b>.</p>
+        <button id="choose-picture" type="button">Choose picture file</button>
+        <button id="remove-picture" type="button">Remove picture</button>
+        <input id="picture-file" type="file" accept="image/*" hidden>
+        <div id="crop-box" hidden>
+          <p class="picture-hint"><b>Click the wolf's face</b> to zoom its card in on it.</p>
+          <div class="crop-frame"><img id="crop-preview" alt="Selected wolf"><span id="crop-mark" hidden></span></div>
+          <label class="picture-hint">Zoom <input id="crop-zoom" type="range" min="1" max="3" step="0.25" value="1"></label>
+          <button id="crop-reset" type="button">Show whole picture</button>
+        </div>
+        <input id="inp-img" placeholder="Image URL">
+        <button id="apply-image">Apply</button>
+      </div>
+
+      <div class="panel" id="details">
+        <label>Rank/Title</label>
+        <input id="inp-rank" placeholder="e.g., Alpha, Beta, Omega">
+
+        <label>Coat Color</label>
+        <input id="inp-coat" placeholder="e.g., Silver, Black, Brown">
+
+        <label>Abilities/Skills</label>
+        <textarea id="inp-skills" placeholder="Special abilities or notable skills"></textarea>
+
+        <label>Notes</label>
+        <textarea id="inp-notes" placeholder="Additional notes or trivia"></textarea>
+
+        <h3 style="margin:14px 0 6px 0; font-size:13px; color:#556;">Game Stats <span style="font-weight:400;color:#889;">(used by Match Making)</span></h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <label style="font-size:12px;color:#556;">Rarity
+            <input id="inp-rarity" type="number" placeholder="e.g., 21" style="width:100%;">
+          </label>
+          <label style="font-size:12px;color:#556;">Talents
+            <input id="inp-talents" type="number" placeholder="e.g., 14" style="width:100%;">
+          </label>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+          <label style="font-size:12px;color:#556;">🌊 Flood
+            <input id="inp-vital-flood" type="number" style="width:100%;">
+          </label>
+          <label style="font-size:12px;color:#556;">🌍 Earthquake
+            <input id="inp-vital-earthquake" type="number" style="width:100%;">
+          </label>
+          <label style="font-size:12px;color:#556;">🌀 Hurricane
+            <input id="inp-vital-hurricane" type="number" style="width:100%;">
+          </label>
+          <label style="font-size:12px;color:#556;">❄️ Blizzard
+            <input id="inp-vital-blizzard" type="number" style="width:100%;">
+          </label>
+        </div>
+      </div>
+      
+      <div class="panel" style="margin-top:12px;" id="sibling-groups-inspector">
+        <h3 style="margin:6px 0 8px 0; font-size:14px; color:#223;">Sibling Groups</h3>
+        <div id="sibling-groups-panel" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="ins-foot"><button id="delete-person" class="danger">Delete this wolf</button></div>
+    </aside>
+  </div>
+
+  <!-- SLOTS MANAGER MODAL -->
+  <div id="slots-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="slots-modal-title">
+    <div class="modal-overlay" id="slots-modal-overlay"></div>
+    <div class="modal-content" style="max-width:640px;width:94vw;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 id="slots-modal-title" style="margin:0;font-size:18px;">🗂 Family Tree Slots</h2>
+        <button id="slots-modal-close" style="background:none;border:none;font-size:22px;cursor:pointer;color:#888;line-height:1;" title="Close">×</button>
+      </div>
+      <p style="font-size:13px;color:#667;margin:0 0 16px 0;">
+        You have <strong>5 slots</strong> to store separate family trees. Switch between them at any time — each saves automatically.
+      </p>
+      <div id="slots-card-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- LEGEND PANEL -->
+  <div id="legend-panel" style="position:absolute; right:20px; top:20px; background:white; border:1px solid #ddd; border-radius:8px; padding:12px; box-shadow:0 2px 8px rgba(0,0,0,0.1); z-index:1000; max-width:280px; min-width:200px; min-height:150px; font-size:13px; display:none; overflow:auto;">
+    <div id="legend-drag-handle" style="cursor:move; margin-bottom:8px; padding:4px; background:#f5f5f5; border-radius:4px; text-align:center; font-weight:bold;">⋮⋮ Relationship Legend</div>
+    <button id="btn-close-legend" style="position:absolute; top:8px; right:8px; background:none; border:none; font-size:16px; cursor:pointer; color:#666;">×</button>
+    <div id="legend-resize-handle" style="position:absolute; bottom:0; right:0; width:16px; height:16px; cursor:nw-resize; background:linear-gradient(-45deg, transparent 0%, transparent 40%, #666 40%, #666 60%, transparent 60%, transparent 100%);"></div>
+    <!-- Legend content will be populated by JavaScript -->
+  </div>
+
+  <!-- PAGE: PACK STATISTICS -->
+  <div id="stats-page" class="content-page">
+    <div style="padding:20px; max-width:800px; margin:0 auto;">
+      <h2>Pack Statistics</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:20px;">
+        <div class="stat-card">
+          <h3>Total Wolves</h3>
+          <p id="stat-total-wolves" style="font-size:28px; font-weight:bold; color:#2e8bd8; margin:10px 0;">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Largest Generation</h3>
+          <p id="stat-largest-gen" style="font-size:28px; font-weight:bold; color:#2e8bd8; margin:10px 0;">Gen 0 (0)</p>
+        </div>
+        <div class="stat-card">
+          <h3>Generations</h3>
+          <p id="stat-oldest-lineage" style="font-size:28px; font-weight:bold; color:#2e8bd8; margin:10px 0;">—</p>
+        </div>
+        <div class="stat-card">
+          <h3>Gender Balance</h3>
+          <p id="stat-gender-balance" style="font-size:14px; margin:10px 0;">
+            <span>♂ <span id="stat-male-count">0</span></span> | 
+            <span>♀ <span id="stat-female-count">0</span></span> | 
+            <span>⚥ <span id="stat-other-count">0</span></span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: ACHIEVEMENTS -->
+  <div id="achievements-page" class="content-page">
+    <div style="padding:20px; max-width:900px; margin:0 auto;">
+      <h2>Achievements</h2>
+      <div id="achievements-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:15px; margin-top:20px;">
+        <!-- Achievements will be populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: HEAVEN'S CALL (FATE / LUCK SYSTEM) -->
+  <div id="fate-page" class="content-page">
+    <div style="padding:20px; max-width:800px; margin:0 auto;">
+      <h2>🌙 Heaven's Call</h2>
+      <p style="color:var(--text-secondary); font-size:13px; margin-top:-6px; line-height:1.5;">
+        When the pack grows too large for the land to bear, the Spirits Above choose one of their own to call home.
+        Press the button below to let fate choose a wolf from the living pack and learn what the Heavens have decided.
+        Nothing changes in your tree until you confirm the outcome.
+      </p>
+
+      <div style="display:flex; align-items:center; gap:12px; margin:18px 0;">
+        <button id="fate-draw-btn" style="background:#5b4b8a;color:white;border:0;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;">
+          ✨ Call the Spirits
+        </button>
+        <span id="fate-pool-count" style="font-size:12px; color:var(--text-secondary);"></span>
+      </div>
+
+      <!-- Result card: hidden until a draw happens -->
+      <div id="fate-result" class="fate-result hidden">
+        <div style="display:flex; gap:14px; align-items:flex-start;">
+          <img id="fate-result-img" src="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;display:none;">
+          <div style="flex:1;">
+            <div id="fate-result-category" class="fate-badge"></div>
+            <h3 id="fate-result-name" style="margin:8px 0 4px 0;"></h3>
+            <p id="fate-result-text" style="margin:0; line-height:1.5;"></p>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button id="fate-confirm-btn" class="fate-action-btn fate-confirm">Accept the Heavens' Will</button>
+          <button id="fate-note-btn" class="fate-action-btn fate-note">Note it & Spare Them</button>
+          <button id="fate-dismiss-btn" class="fate-action-btn fate-dismiss">Dismiss (Reroll Later)</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:30px;">📜 The Record of Fates</h3>
+      <div id="fate-log" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: MATCH MAKING -->
+  <div id="matchmaking-page" class="content-page">
+    <div style="padding:20px; max-width:900px; margin:0 auto;">
+      <h2>Match Making</h2>
+      <p style="color:var(--text-secondary); font-size:13px; margin-top:-6px;">
+        Finds pairs among your living wolves that are the least related. It only knows the family links in your tree.
+      </p>
+
+      <div class="mm-options">
+        <label>How related is OK?
+          <select id="mm-max-coi">
+            <option value="0">Not related at all</option>
+            <option value="0.03125" selected>Distant family only (about 3% or less)</option>
+            <option value="0.0625">Up to first cousins (about 6%)</option>
+          </select>
+        </label>
+        <label>Youngest age <input id="mm-min-age" type="number" min="0" value="4"></label>
+        <label>Sort by
+          <select id="mm-sort">
+            <option value="rarity">Rarity</option>
+            <option value="talents">Talents</option>
+            <option value="vitals">Weather vitals</option>
+            <option value="age">Age</option>
+            <option value="generation">Generation</option>
+          </select>
+          <select id="mm-order" aria-label="Sort order">
+            <option value="desc">Descending &#8595;</option>
+            <option value="asc">Ascending &#8593;</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="mm-pills" style="display:flex; flex-wrap:wrap; gap:8px; margin:14px 0;">
+        <button class="mm-pill" data-mm="unpaired" title="Skip wolves that already have a mate linked">Skip Wolves With Mates</button>
+        <button class="mm-pill" data-mm="nopups" title="Skip wolves that have already had pups">Skip Wolves That Had Pups</button>
+        <button class="mm-pill" data-mm="rarity" title="Require a minimum Rarity score on both wolves">Min Rarity</button>
+        <button class="mm-pill" data-mm="vitals" title="Require a minimum total Weather Vitals score on both wolves">Min Weather Vitals</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:14px;">
+        <label id="mm-rarity-wrap" style="display:none; align-items:center; gap:6px; font-size:13px; color:var(--text-secondary);">
+          <span>Min Rarity</span>
+          <input id="mm-min-rarity" type="number" min="0" value="10" style="width:70px; padding:4px 6px; border-radius:6px; border:1px solid var(--border-color);">
+        </label>
+        <label id="mm-vitals-wrap" style="display:none; align-items:center; gap:6px; font-size:13px; color:var(--text-secondary);">
+          <span>Min Weather Vitals (total)</span>
+          <input id="mm-min-vitals" type="number" value="0" style="width:70px; padding:4px 6px; border-radius:6px; border:1px solid var(--border-color);">
+        </label>
+      </div>
+
+      <div class="mm-actions">
+        <button id="btn-mm-best">⭐ Suggest best pairs</button>
+        <select id="mm-wolf"></select>
+        <button id="btn-mm-roll">🎲 Random safe pair</button>
+        <span id="mm-pool-count" style="font-size:12px;color:var(--text-secondary);"></span>
+      </div>
+
+      <div id="mm-result" style="margin-top:20px;"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="site-footer">
+    <p><strong>WolfPackTree</strong> — An unofficial, fan-made tool</p>
+    <p style="font-size:12px;color:#888;">This is an unofficial, fan-made tool and is not affiliated with or endorsed by WolfPlay or Go Go Gatsby Designs, LLC.</p>
+    <p style="font-size:11px;color:#999;">WolfPlay © 2013-2026 Go Go Gatsby Designs, LLC. All Rights Reserved.</p>
+  </footer>
+
+  <!-- TEMPLATE -->
+  <template id="tpl-person">
+    <div class="person">
+      <span class="status-text hidden"></span>
+      <div class="img-wrap"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22%3E%3Crect width=%2280%22 height=%2280%22 fill=%22%23ddd%22/%3E%3Ctext x=%2240%22 y=%2245%22 font-size=%2212%22 text-anchor=%22middle%22 fill=%22%23999%22%3ENo Image%3C/text%3E%3C/svg%3E"></div>
+      <span class="label">New Wolf</span>
+      <span class="badge passed hidden">✝</span>
+      <span class="badge former hidden">⎯</span>
+      <span class="badge sibling hidden">Sibling</span>
+      <span class="pack-label hidden"></span>
+      <span class="gen-label">Gen 0</span>
+    </div>
+  </template>
+
+</div>
+
+<script src="script.js"></script>
+<script src="tutorial.js"></script>
+</body>
+</html>
