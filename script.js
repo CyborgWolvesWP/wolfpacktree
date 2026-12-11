@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const genY = Array.from({length:25}, (_, i) => 80 + i*140); // 25 generation rows
   const MIN_SCALE = 0.2, MAX_SCALE = 2.4;
   let scale = 1, panX = 0, panY = 0;
-  let showBigNames = true, showFamilyNames = true, showExtendedLines = false, showLongLines = false;
+  let showBigNames = true, showFamilyNames = true, showExtendedLines = false, showLongLines = true;
   let minimapVisible = false; // declared early: applyTransform() (called immediately below, further down) references it
   let nodeCounter = 0;
   let readOnlyMode = false; // Toggle for read-only vs edit mode
@@ -3741,6 +3741,7 @@ document.addEventListener('DOMContentLoaded', () => {
   wireViewToggle('toggle-family-names', on => { showFamilyNames = on; svg.classList.toggle('no-family-names', !on); });
   wireViewToggle('toggle-big-names', on => { showBigNames = on; applyTransform(); });
   wireViewToggle('toggle-long-lines', on => { showLongLines = on; svg.classList.toggle('show-long', on); });
+  { const lb = document.getElementById('toggle-long-lines'); if(lb) lb.checked = true; svg.classList.add('show-long'); } // long lines show by default
   if(chkToggleSibling){
     chkToggleSibling.checked = showSiblingLines;
     chkToggleSibling.addEventListener('change', ()=>{
@@ -5086,7 +5087,7 @@ document.addEventListener('keydown', e => {
       if(typeof settings.showFamilyNames !== 'undefined') restore('toggle-family-names', showFamilyNames = settings.showFamilyNames);
       if(typeof settings.showExtendedLines !== 'undefined') restore('toggle-extended-lines', showExtendedLines = settings.showExtendedLines);
       svg.classList.toggle('no-family-names', !showFamilyNames);
-      if(typeof settings.showLongLines !== 'undefined') restore('toggle-long-lines', showLongLines = settings.showLongLines);
+      if(settings.longLinesV2 && typeof settings.showLongLines !== 'undefined') restore('toggle-long-lines', showLongLines = settings.showLongLines);
       svg.classList.toggle('show-long', showLongLines);
       if(settings.minimapVisible){
         minimapVisible = true;
@@ -5135,6 +5136,7 @@ document.addEventListener('keydown', e => {
         showFamilyNames,
         showExtendedLines,
         showLongLines,
+        longLinesV2: true,
         minimapVisible
       };
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
