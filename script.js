@@ -2102,8 +2102,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const plainName = id => String(model.nodes[id].name || 'Unnamed').replace(/^[^\p{L}\p{N}]+/u, '').replace(/^\d+\s+/, '');
     Object.values(gaps).forEach(list => {
       list.sort((a, b) => a.left - b.left);
-      // A parent more than one row up is "far": its long line only shows on hover
-      const isFar = (f, id) => f.childTop - box(id).top > genSpacing * 1.5;
+      // A parent two or more generations up is "far": its long line only shows on
+      // hover. Judged by generation, not pixels, so moving a card never hides a line.
+      const isFar = (f, id) => {
+        const up = (model.nodes[f.children[0]].gen || 0) - (model.nodes[id].gen || 0);
+        return up >= 2 || f.childTop - box(id).top > genSpacing * 3.5;
+      };
       const near = list.flatMap(f => f.parents.filter(id => !isFar(f, id)).map(id => box(id).bottom));
       list.forEach((f, i) => {
         const to = f.childTop;
@@ -2154,7 +2158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dash: isFormer ? '2,3' : '6,4',
         opacity: isFormer ? 0.85 : (isDeceased ? 0.7 : 1)
       }));
-      if(Math.abs(A.x - B.x) > 300 || Math.abs(A.y - B.y) > 120){
+      if(Math.abs(A.x - B.x) > 700 || Math.abs(A.y - B.y) > 120){
         mateLine.dataset.fam = a + ' ' + b;
         mateLine.classList.add('long-line');
       }
