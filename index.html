@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-<meta name="app-version" content="20261213-172757">
+<meta name="app-version" content="20261213-173957">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WolfPackTree - Free WolfPlay Family Tree Maker</title>
   <meta name="description" content="Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer." />
@@ -14,7 +14,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"WolfPackTree","applicationCategory":"GameApplication","operatingSystem":"Any","description":"Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
   </script>
-  <link rel="stylesheet" href="style.css?v=20261213-172757" />
+  <link rel="stylesheet" href="style.css?v=20261213-173957" />
 </head>
 <body>
 <noscript><h1>WolfPackTree</h1><p>Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer. Please turn on JavaScript to use it.</p></noscript>
@@ -540,7 +540,11 @@
       <p class="rank-note">Who should be Alpha and Beta, and where your daily 60 character points should go. Your family tree is not changed.</p>
 
       <h3>1. Add your wolves</h3>
-      <p class="rank-note">On WolfPlay, open a wolf's page, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, paste below and click Add. Do this for each wolf you might rank.</p>
+      <p class="rank-note"><b>From your family tree:</b> tick the wolves you want to compare, then add them. You only need to type each one's Charisma (male) or Maternal (female).</p>
+      <input type="search" id="rank-search" placeholder="Search your tree" aria-label="Search your tree">
+      <div id="rank-tree"></div>
+      <div class="rank-row"><button type="button" id="rank-add-ticked" class="rank-main">Add ticked wolves</button><span id="rank-ticked-said" role="status"></span></div>
+      <p class="rank-note"><b>Or paste a wolf page</b> (fills in every number): on WolfPlay open the wolf, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, paste below and click Add.</p>
       <textarea id="rank-paste" rows="4" placeholder="Paste a wolf page here"></textarea>
       <div class="rank-row"><button type="button" id="rank-add" class="rank-main">Add</button><span id="rank-said" role="status"></span></div>
 
@@ -650,9 +654,9 @@
 
 </div>
 
-<script src="script.js?v=20261213-172757"></script>
-<script src="tutorial.js?v=20261213-172757"></script>
-<script src="rank.js?v=20261213-172757"></script>
-<script src="update.js?v=20261213-172757"></script>
+<script src="script.js?v=20261213-173957"></script>
+<script src="tutorial.js?v=20261213-173957"></script>
+<script src="rank.js?v=20261213-173957"></script>
+<script src="update.js?v=20261213-173957"></script>
 </body>
 </html>

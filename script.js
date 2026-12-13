@@ -2951,6 +2951,7 @@ document.addEventListener('DOMContentLoaded', () => {
         customConfirm('Delete ' + (ids.length === 1 ? 'this wolf' : 'these ' + ids.length + ' wolves') + '? ' + list + '. You can bring them back with Undo.', () => deleteNodes(ids));
       }, 'danger'));
     }
+    if(ids.length && window.wpRankAdd) actions.append(button('🎖 Rank Helper', () => window.wpRankAdd([...multiSelection])));
     actions.append(button('Done', () => setMultiMode(false)));
     tray.append(make('span', 'pick-say', say), chips, actions);
   }
@@ -5547,9 +5548,26 @@ document.addEventListener('keydown', e => {
   if(fateDismissBtn) fateDismissBtn.addEventListener('click', fateDismissOutcome);
 
   // Shared family between two wolves on the tree, for the Rank Helper (rank.js)
+  window.wpTreeWolves = () => {
+    const nameOf = i => String(model.nodes[i].name || 'Unnamed').trim();
+    return Object.keys(model.nodes).map(i => {
+      const n = model.nodes[i], age = getNodeAge(n);
+      const parents = model.links.filter(l => l[1] === i && model.nodes[l[0]]).map(l => nameOf(l[0]));
+      return {
+        tree: i,
+        id: (String(n.profileLink || '').match(/^\s*(\d+)\s*$|[?&]id=(\d+)/) || []).slice(1).find(Boolean) || i,
+        name: nameOf(i),
+        sex: n.gender === 'male' || n.gender === 'female' ? n.gender : '',
+        age: typeof age === 'number' && isFinite(age) ? age : null,
+        dead: !!(n.passed || n.deathDate),
+        rank: n.rank || '', talent: n.skills || '',
+        sire: parents[0] || '', dam: parents[1] || ''
+      };
+    });
+  };
   window.wpTreeCOI = (a, b) => {
     const bare = s => String(s || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-    const find = w => Object.keys(model.nodes).find(i => {
+    const find = w => w.tree && model.nodes[w.tree] ? w.tree : Object.keys(model.nodes).find(i => {
       const n = model.nodes[i];
       return (String(n.profileLink || '').match(/(?:^|[?&]id=)(\d+)(?:$|&)/) || [])[1] === w.id || bare(n.name) === bare(w.name);
     });

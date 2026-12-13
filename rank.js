@@ -46,6 +46,42 @@
     }).filter(w => w.name && w.sex);
   }
 
+  // ---- Wolves from the family tree --------------------------------------
+  const treeWolves = () => (window.wpTreeWolves ? window.wpTreeWolves() : [])
+    .filter(w => w.sex && !w.dead && (w.age === null || w.age >= BREEDS_AT));
+
+  function addFromTree(chosen){
+    chosen.forEach(w => {
+      const old = data.wolves[w.id] || Object.values(data.wolves).find(o => o.name === w.name);
+      // Numbers already typed or pasted are kept; the tree refreshes age and family
+      data.wolves[old ? old.id : w.id] = Object.assign({ found: 0, attrs: Object.fromEntries(ATTRS.map(a => [a, 0])) }, old, {
+        id: old ? old.id : w.id, tree: w.tree, name: w.name, sex: w.sex,
+        age: w.age === null ? (old ? old.age : BREEDS_AT) : w.age,
+        rank: w.rank || (old && old.rank) || '', talent: w.talent || (old && old.talent) || '',
+        sire: w.sire || (old && old.sire) || '', dam: w.dam || (old && old.dam) || '', dead: false
+      });
+    });
+    save();
+  }
+
+  const ticked = new Set();
+  function drawTree(){
+    const box = $('rank-tree');
+    const want = plain($('rank-search').value);
+    const added = new Set(Object.values(data.wolves).flatMap(w => [w.tree, w.id]));
+    const list = treeWolves()
+      .filter(w => !added.has(w.tree) && !added.has(w.id) && (!want || plain(w.name).includes(want)))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    box.replaceChildren(...list.map(w => {
+      const label = make('label'), tick = make('input');
+      tick.type = 'checkbox'; tick.checked = ticked.has(w.tree);
+      tick.addEventListener('change', () => { tick.checked ? ticked.add(w.tree) : ticked.delete(w.tree); });
+      label.append(tick, make('span', (w.sex === 'male' ? '♂ ' : '♀ ') + w.name + (w.age === null ? '' : ', age ' + w.age)));
+      return label;
+    }));
+    if(!list.length) box.appendChild(make('span', treeWolves().length ? 'No more wolves to add here.' : 'Your family tree has no wolves yet.', 'rank-note'));
+  }
+
   // ---- Who is related --------------------------------------------------
   const plain = s => String(s || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   const known = s => plain(s) && !/^(unknown|none|n a)$/.test(plain(s));
@@ -137,12 +173,25 @@
     return text;
   }
 
+  // The next best wolves of the same sex, so they can be compared
+  function others(w, p){
+    const chosen = [p.am, p.af, p.bm, p.bf];
+    const attr = mainAttr(w);
+    const next = Object.values(data.wolves)
+      .filter(o => o.sex === w.sex && !o.dead && !chosen.includes(o) && o.attrs[attr] > 0)
+      .sort((a, b) => b.attrs[attr] - a.attrs[attr]).slice(0, 3);
+    return next.length ? 'Also compared: ' + next.map(o => o.name + ' (' + o.attrs[attr] + ', age ' + o.age + ')').join(', ') : '';
+  }
+
   function drawPicks(p){
     const box = $('rank-picks');
     box.replaceChildren();
     [['Alpha Male', p.am], ['Alpha Female', p.af], ['Beta Male', p.bm], ['Beta Female', p.bf]].forEach(([slot, w]) => {
       const card = make('div', undefined, 'rank-card');
       card.append(make('small', slot), make('strong', w ? w.name : '—'), make('p', why(w, slot)));
+      if(w && !w.attrs[mainAttr(w)]) card.appendChild(make('p', 'Type the ' + mainAttr(w) + ' below to rank properly.', 'rank-others'));
+      const rest = w && slot.startsWith('Beta') ? others(w, p) : '';
+      if(rest) card.appendChild(make('p', rest, 'rank-others'));
       box.appendChild(card);
     });
     $('rank-warning').textContent = p.am && p.af && !p.unrelated
@@ -176,10 +225,30 @@
     if(first) pick.value = first.id;
   }
 
+  // Which rank the wolf holds now, so it is not swapped for a tiny gain
+  function rankCell(w){
+    const cell = make('td'), pick = make('select');
+    const sex = w.sex === 'male' ? 'Male' : 'Female';
+    const held = /^alpha/i.test(w.rank) ? 'Alpha ' + sex : /^beta/i.test(w.rank) ? 'Beta ' + sex : '';
+    ['', 'Alpha ' + sex, 'Beta ' + sex].forEach(value => {
+      const o = make('option', value || '—'); o.value = value; pick.appendChild(o);
+    });
+    pick.value = held;
+    pick.setAttribute('aria-label', 'Rank now of ' + w.name);
+    pick.addEventListener('change', () => {
+      // Only one wolf holds each rank
+      if(pick.value) Object.values(data.wolves).forEach(o => { if(o.rank === pick.value) o.rank = ''; });
+      w.rank = pick.value; save(); setTimeout(draw, 0);
+    });
+    cell.appendChild(pick);
+    return cell;
+  }
+
   function drawTable(){
     const body = $('rank-wolves');
+    const focused = body.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : '';
     body.replaceChildren();
-    const wolves = Object.values(data.wolves).sort((a, b) => a.name.localeCompare(b.name));
+    const wolves = Object.values(data.wolves).sort((a, b) => a.sex === b.sex ? a.name.localeCompare(b.name) : a.sex === 'male' ? -1 : 1);
     $('rank-count').textContent = wolves.length + (wolves.length === 1 ? ' wolf added' : ' wolves added');
     wolves.forEach(w => {
       const row = make('tr');
@@ -187,7 +256,8 @@
         const cell = make('td'), input = make('input');
         input.type = 'number'; input.min = 0; input.max = MAX; input.value = value;
         input.setAttribute('aria-label', label + ' of ' + w.name);
-        input.addEventListener('change', () => { apply(Math.max(0, Math.min(MAX, parseInt(input.value, 10) || 0))); save(); draw(); });
+        if(label !== 'Age' && !value){ input.value = ''; input.placeholder = 'type'; input.className = 'rank-need'; }
+        input.addEventListener('change', () => { apply(Math.max(0, Math.min(MAX, parseInt(input.value, 10) || 0))); save(); setTimeout(draw, 0); });
         cell.appendChild(input);
         return cell;
       };
@@ -199,12 +269,16 @@
       row.append(
         make('td', (w.sex === 'male' ? '♂ ' : '♀ ') + w.name),
         number(w.age, 'Age', v => { w.age = v; }),
-        make('td', w.rank || '—'),
+        rankCell(w),
         number(w.attrs[mainAttr(w)], mainAttr(w), v => { w.attrs[mainAttr(w)] = v; }),
         make('td', w.talent || '—'),
         last);
       body.appendChild(row);
     });
+    if(focused){
+      const again = [...body.querySelectorAll('input, select')].find(i => i.getAttribute('aria-label') === focused);
+      if(again) again.focus();
+    }
   }
 
   function draw(){
@@ -214,7 +288,23 @@
     drawPicks(p);
     drawPlan(p);
     drawTable();
+    drawTree();
   }
+
+  $('rank-search').addEventListener('input', drawTree);
+  $('rank-add-ticked').addEventListener('click', () => {
+    const chosen = treeWolves().filter(w => ticked.has(w.tree));
+    if(!chosen.length){ $('rank-ticked-said').textContent = 'Tick at least one wolf first.'; return; }
+    addFromTree(chosen);
+    ticked.clear(); $('rank-search').value = '';
+    draw();
+    $('rank-ticked-said').textContent = 'Added ' + chosen.length + '. Now type their numbers in your list below.';
+  });
+  // Used by the "Rank Helper" button on the tree's pick bar
+  window.wpRankAdd = ids => {
+    addFromTree(treeWolves().filter(w => ids.includes(w.tree)));
+    document.querySelector('[data-page="rank"]').click();
+  };
 
   $('rank-add').addEventListener('click', () => {
     const wolves = parsePages($('rank-paste').value);
