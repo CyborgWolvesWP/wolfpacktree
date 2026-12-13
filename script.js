@@ -5546,6 +5546,17 @@ document.addEventListener('keydown', e => {
   const fateDismissBtn = document.getElementById('fate-dismiss-btn');
   if(fateDismissBtn) fateDismissBtn.addEventListener('click', fateDismissOutcome);
 
+  // Shared family between two wolves on the tree, for the Rank Helper (rank.js)
+  window.wpTreeCOI = (a, b) => {
+    const bare = s => String(s || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    const find = w => Object.keys(model.nodes).find(i => {
+      const n = model.nodes[i];
+      return (String(n.profileLink || '').match(/(?:^|[?&]id=)(\d+)(?:$|&)/) || [])[1] === w.id || bare(n.name) === bare(w.name);
+    });
+    const x = find(a), y = find(b);
+    return x && y ? computeCOI(x, y) : null;
+  };
+
   // --- PAGE NAVIGATION ---
   function switchPage(pageName) {
     document.querySelectorAll('[id$="-page"]').forEach(el => el.classList.remove('active'));

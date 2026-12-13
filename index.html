@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-<meta name="app-version" content="20261213-003740">
+<meta name="app-version" content="20261213-172757">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WolfPackTree - Free WolfPlay Family Tree Maker</title>
   <meta name="description" content="Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer." />
@@ -14,7 +14,7 @@
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"WolfPackTree","applicationCategory":"GameApplication","operatingSystem":"Any","description":"Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
   </script>
-  <link rel="stylesheet" href="style.css?v=20261213-003740" />
+  <link rel="stylesheet" href="style.css?v=20261213-172757" />
 </head>
 <body>
 <noscript><h1>WolfPackTree</h1><p>Free fan-made family tree maker for the WolfPlay wolf game. Add your wolves, see parents, mates and pups, check inbreeding, compare wolves, and find pairs that are not related. Works in your browser; your tree stays on your own computer. Please turn on JavaScript to use it.</p></noscript>
@@ -30,6 +30,7 @@
       <a href="#" data-page="stats" class="nav-link">Pack Stats</a>
       <a href="#" data-page="achievements" class="nav-link">Achievements</a>
       <a href="#" data-page="matchmaking" class="nav-link">Match Making</a>
+      <a href="#" data-page="rank" class="nav-link">🎖 Rank Helper</a>
       <a href="#" data-page="fate" class="nav-link">🌙 Heaven's Call</a>
     </nav>
     <div class="bar-end">
@@ -532,6 +533,39 @@
     </div>
   </div>
 
+  <!-- PAGE: RANK HELPER -->
+  <div id="rank-page" class="content-page">
+    <div class="rank-inner">
+      <h2>🎖 Rank Helper</h2>
+      <p class="rank-note">Who should be Alpha and Beta, and where your daily 60 character points should go. Your family tree is not changed.</p>
+
+      <h3>1. Add your wolves</h3>
+      <p class="rank-note">On WolfPlay, open a wolf's page, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, paste below and click Add. Do this for each wolf you might rank.</p>
+      <textarea id="rank-paste" rows="4" placeholder="Paste a wolf page here"></textarea>
+      <div class="rank-row"><button type="button" id="rank-add" class="rank-main">Add</button><span id="rank-said" role="status"></span></div>
+
+      <h3>2. Suggested ranks</h3>
+      <div id="rank-picks"></div>
+      <p id="rank-warning"></p>
+
+      <h3>3. Today's 60 points</h3>
+      <div class="rank-row">
+        <label>Goal <select id="rank-goal"><option value="breed">More pups</option><option value="explore">Exploring and battling</option></select></label>
+        <select id="rank-explorer" aria-label="Wolf to train"></select>
+      </div>
+      <ul id="rank-plan"></ul>
+      <div class="rank-row"><button type="button" id="rank-apply" class="rank-main">I gave these points</button><span class="rank-note">Updates the numbers here. You still assign them on WolfPlay.</span></div>
+
+      <h3>Your list</h3>
+      <div class="rank-row"><span id="rank-count"></span><button type="button" id="rank-clear">Remove all</button></div>
+      <div class="rank-table"><table><thead><tr><th>Wolf</th><th>Age</th><th>Rank now</th><th>Charisma ♂ / Maternal ♀</th><th>Talents</th><th></th></tr></thead><tbody id="rank-wolves"></tbody></table></div>
+
+      <details class="rank-note"><summary>How it decides</summary>
+        <p>The number of pups depends on the male's Charisma and the female's Maternal. Only the Alpha pair breeds together. Attributes stop at 200. From age 15 a wolf can pass away any week. Betas are backups that are not closely related to the other Alpha. For exploring, the game guide suggests Perception, Luck, Battle and Agility. These are suggestions, not game rules.</p>
+      </details>
+    </div>
+  </div>
+
   <!-- PAGE: MATCH MAKING -->
   <div id="matchmaking-page" class="content-page">
     <div style="padding:20px; max-width:900px; margin:0 auto;">
@@ -616,8 +650,9 @@
 
 </div>
 
-<script src="script.js?v=20261213-003740"></script>
-<script src="tutorial.js?v=20261213-003740"></script>
-<script src="update.js?v=20261213-003740"></script>
+<script src="script.js?v=20261213-172757"></script>
+<script src="tutorial.js?v=20261213-172757"></script>
+<script src="rank.js?v=20261213-172757"></script>
+<script src="update.js?v=20261213-172757"></script>
 </body>
 </html>

@@ -1061,3 +1061,25 @@ body.theme-dark #minimap { background:rgba(45,45,45,0.95); }
 #update-banner { position:fixed; left:50%; top:14px; transform:translateX(-50%); z-index:100000; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; width:max-content; max-width:92vw; padding:12px 18px; border-radius:12px; background:#1f2a37; color:#fff; font-weight:600; box-shadow:0 8px 30px rgba(0,0,0,0.35); }
 #update-banner button { padding:8px 14px; border:0; border-radius:8px; cursor:pointer; font-weight:600; background:#fff; color:#1f2a37; }
 #update-banner button.primary { background:#2e8bd8; color:#fff; }
+
+/* Rank Helper */
+#rank-page .rank-inner { padding:20px; max-width:900px; width:100%; box-sizing:border-box; margin:0 auto; }
+#rank-page h3 { margin:24px 0 8px; }
+.rank-note { color:var(--text-secondary); font-size:13px; line-height:1.5; }
+#rank-paste { width:100%; box-sizing:border-box; padding:10px; border:1px solid #c9d1da; border-radius:8px; font:inherit; font-size:13px; }
+.rank-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0; font-size:13px; }
+#rank-page button, #rank-page select { padding:8px 14px; border-radius:8px; border:1px solid #c9d1da; background:#fff; color:#222; cursor:pointer; font-weight:600; }
+#rank-page button.rank-main { background:#2e8bd8; border-color:#2e8bd8; color:#fff; }
+#rank-page button:disabled { opacity:0.45; cursor:default; }
+#rank-picks { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; }
+.rank-card { border:1px solid #c9d1da; border-radius:10px; padding:12px; background:var(--bg-secondary, #fff); display:flex; flex-direction:column; gap:4px; }
+.rank-card small { text-transform:uppercase; letter-spacing:.04em; color:var(--text-secondary); font-weight:700; }
+.rank-card strong { font-size:16px; }
+.rank-card p { margin:0; font-size:12px; line-height:1.45; }
+#rank-warning { color:#c62828; font-weight:600; font-size:13px; }
+#rank-plan { line-height:1.8; }
+.rank-table { overflow-x:auto; }
+.rank-table table { border-collapse:collapse; width:100%; font-size:13px; }
+.rank-table th, .rank-table td { text-align:left; padding:6px 8px; border-bottom:1px solid #d9dee5; }
+.rank-table input { width:64px; padding:4px 6px; border:1px solid #c9d1da; border-radius:6px; }
+#rank-page .rank-table button { padding:3px 9px; }
