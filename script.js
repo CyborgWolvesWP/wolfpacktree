@@ -2944,6 +2944,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if(ids.length >= 2 && !readOnlyMode) actions.append(button('👫 Make siblings', applySiblingGroupFromSelection));
     if(!readOnlyMode && ids.some(i => model.nodes[i].siblingGroup))
       actions.append(button('Clear sibling group', () => customConfirm('Clear the sibling group from the picked wolves?', () => clearSiblingGroupFromSelection())));
+    if(ids.length && !readOnlyMode){
+      actions.append(button(ids.length === 1 ? '🗑 Delete' : '🗑 Delete ' + ids.length + ' wolves', () => {
+        const names = ids.map(i => model.nodes[i].name || 'Unnamed');
+        const list = names.slice(0, 8).join(', ') + (names.length > 8 ? ' and ' + (names.length - 8) + ' more' : '');
+        customConfirm('Delete ' + (ids.length === 1 ? 'this wolf' : 'these ' + ids.length + ' wolves') + '? ' + list + '. You can bring them back with Undo.', () => deleteNodes(ids));
+      }, 'danger'));
+    }
     actions.append(button('Done', () => setMultiMode(false)));
     tray.append(make('span', 'pick-say', say), chips, actions);
   }

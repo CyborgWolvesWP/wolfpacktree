@@ -1053,3 +1053,11 @@ body.theme-dark #minimap { background:rgba(45,45,45,0.95); }
 
 /* make an active search easy to spot */
 #tool-row #search-box:not(:placeholder-shown) { border:2px solid #ffb300; }
+
+/* Delete button in the pick tray */
+#pick-tray button.danger { color:#fff; background:#c62828; border-color:#c62828; }
+
+/* "New update" notice */
+#update-banner { position:fixed; left:50%; top:14px; transform:translateX(-50%); z-index:100000; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; width:max-content; max-width:92vw; padding:12px 18px; border-radius:12px; background:#1f2a37; color:#fff; font-weight:600; box-shadow:0 8px 30px rgba(0,0,0,0.35); }
+#update-banner button { padding:8px 14px; border:0; border-radius:8px; cursor:pointer; font-weight:600; background:#fff; color:#1f2a37; }
+#update-banner button.primary { background:#2e8bd8; color:#fff; }
